@@ -41,8 +41,7 @@ public class QuantityMeasurementApp {
 
         public QuantityLength convertTo(LengthUnit targetUnit) {
             double base = toBaseUnit();
-            double converted = targetUnit.fromFeet(base);
-            return new QuantityLength(converted, targetUnit);
+            return new QuantityLength(targetUnit.fromFeet(base), targetUnit);
         }
 
         public static double convert(double value, LengthUnit source, LengthUnit target) {
@@ -51,6 +50,24 @@ public class QuantityMeasurementApp {
             }
             double base = source.toFeet(value);
             return target.fromFeet(base);
+        }
+
+        public QuantityLength add(QuantityLength other) {
+            if (other == null) {
+                throw new IllegalArgumentException("Null operand");
+            }
+            double sumBase = this.toBaseUnit() + other.toBaseUnit();
+            double result = this.unit.fromFeet(sumBase);
+            return new QuantityLength(result, this.unit);
+        }
+
+        public static QuantityLength add(QuantityLength a, QuantityLength b, LengthUnit targetUnit) {
+            if (a == null || b == null || targetUnit == null) {
+                throw new IllegalArgumentException("Invalid input");
+            }
+            double sumBase = a.toBaseUnit() + b.toBaseUnit();
+            double result = targetUnit.fromFeet(sumBase);
+            return new QuantityLength(result, targetUnit);
         }
 
         @Override
@@ -74,12 +91,16 @@ public class QuantityMeasurementApp {
 
     public static void main(String[] args) {
 
-        System.out.println(QuantityLength.convert(1.0, LengthUnit.FEET, LengthUnit.INCH));
-        System.out.println(QuantityLength.convert(3.0, LengthUnit.YARD, LengthUnit.FEET));
-        System.out.println(QuantityLength.convert(36.0, LengthUnit.INCH, LengthUnit.YARD));
-        System.out.println(QuantityLength.convert(1.0, LengthUnit.CM, LengthUnit.INCH));
+        QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength b = new QuantityLength(12.0, LengthUnit.INCH);
 
-        QuantityLength q = new QuantityLength(1.0, LengthUnit.FEET);
-        System.out.println(q.convertTo(LengthUnit.INCH));
+        System.out.println(a.add(b)); // 2 FEET
+
+        QuantityLength c = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength d = new QuantityLength(1.0, LengthUnit.FEET);
+
+        System.out.println(c.add(d)); // 24 INCH
+
+        System.out.println(QuantityLength.add(a, b, LengthUnit.YARD)); // in yards
     }
 }
