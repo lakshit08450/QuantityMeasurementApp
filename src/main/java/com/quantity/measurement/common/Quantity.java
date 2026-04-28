@@ -7,7 +7,7 @@ public class Quantity<U extends IMeasurable> {
 
     public Quantity(double value, U unit) {
         if (!Double.isFinite(value) || unit == null)
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid input");
         this.value = value;
         this.unit = unit;
     }
@@ -20,46 +20,86 @@ public class Quantity<U extends IMeasurable> {
         return Math.round(v * 100.0) / 100.0;
     }
 
+    // 🔥 ENUM FOR OPERATIONS
+    private enum ArithmeticOperation {
+        ADD {
+            double apply(double a, double b) { return a + b; }
+        },
+        SUBTRACT {
+            double apply(double a, double b) { return a - b; }
+        },
+        DIVIDE {
+            double apply(double a, double b) {
+                if (b == 0.0) throw new ArithmeticException("Division by zero");
+                return a / b;
+            }
+        };
+
+        abstract double apply(double a, double b);
+    }
+
+    // 🔥 CENTRALIZED VALIDATION
+    private void validate(Quantity<U> other, U targetUnit, boolean requireTarget) {
+        if (other == null)
+            throw new IllegalArgumentException("Operand cannot be null");
+
+        if (this.unit.getClass() != other.unit.getClass())
+            throw new IllegalArgumentException("Different measurement categories");
+
+        if (!Double.isFinite(other.value))
+            throw new IllegalArgumentException("Invalid numeric value");
+
+        if (requireTarget && targetUnit == null)
+            throw new IllegalArgumentException("Target unit required");
+    }
+
+    // 🔥 CORE HELPER (DRY)
+    private double perform(Quantity<U> other, ArithmeticOperation op) {
+        double a = this.base();
+        double b = other.base();
+        return op.apply(a, b);
+    }
+
+    // ===================== PUBLIC API =====================
+
     public Quantity<U> convertTo(U targetUnit) {
         double base = base();
         return new Quantity<>(round(targetUnit.convertFromBaseUnit(base)), targetUnit);
     }
 
-    public Quantity<U> add(Quantity<U> other, U targetUnit) {
-        double sum = this.base() + other.base();
-        return new Quantity<>(round(targetUnit.convertFromBaseUnit(sum)), targetUnit);
+    // 🔹 ADD
+    public Quantity<U> add(Quantity<U> other) {
+        validate(other, null, false);
+        double result = perform(other, ArithmeticOperation.ADD);
+        return new Quantity<>(round(unit.convertFromBaseUnit(result)), unit);
     }
 
-    // 🔥 SUBTRACTION
-    public Quantity<U> subtract(Quantity<U> other) {
-        if (other == null) throw new IllegalArgumentException();
-        if (this.unit.getClass() != other.unit.getClass())
-            throw new IllegalArgumentException();
+    public Quantity<U> add(Quantity<U> other, U targetUnit) {
+        validate(other, targetUnit, true);
+        double result = perform(other, ArithmeticOperation.ADD);
+        return new Quantity<>(round(targetUnit.convertFromBaseUnit(result)), targetUnit);
+    }
 
-        double result = unit.convertFromBaseUnit(this.base() - other.base());
-        return new Quantity<>(round(result), unit);
+    // 🔹 SUBTRACT
+    public Quantity<U> subtract(Quantity<U> other) {
+        validate(other, null, false);
+        double result = perform(other, ArithmeticOperation.SUBTRACT);
+        return new Quantity<>(round(unit.convertFromBaseUnit(result)), unit);
     }
 
     public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
-        if (other == null || targetUnit == null) throw new IllegalArgumentException();
-        if (this.unit.getClass() != other.unit.getClass())
-            throw new IllegalArgumentException();
-
-        double result = targetUnit.convertFromBaseUnit(this.base() - other.base());
-        return new Quantity<>(round(result), targetUnit);
+        validate(other, targetUnit, true);
+        double result = perform(other, ArithmeticOperation.SUBTRACT);
+        return new Quantity<>(round(targetUnit.convertFromBaseUnit(result)), targetUnit);
     }
 
-    // 🔥 DIVISION
+    // 🔹 DIVIDE
     public double divide(Quantity<U> other) {
-        if (other == null) throw new IllegalArgumentException();
-        if (this.unit.getClass() != other.unit.getClass())
-            throw new IllegalArgumentException();
-
-        double divisor = other.base();
-        if (divisor == 0.0) throw new ArithmeticException();
-
-        return this.base() / divisor;
+        validate(other, null, false);
+        return perform(other, ArithmeticOperation.DIVIDE);
     }
+
+    // ===================== OBJECT METHODS =====================
 
     @Override
     public boolean equals(Object o) {
