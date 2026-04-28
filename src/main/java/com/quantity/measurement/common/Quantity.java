@@ -16,15 +16,13 @@ public class Quantity<U extends IMeasurable> {
         return unit.convertToBaseUnit(value);
     }
 
-    public Quantity<U> convertTo(U targetUnit) {
-        double base = base();
-        double converted = targetUnit.convertFromBaseUnit(base);
-        return new Quantity<>(round(converted), targetUnit);
+    private double round(double v) {
+        return Math.round(v * 100.0) / 100.0;
     }
 
-    public Quantity<U> add(Quantity<U> other) {
-        double sum = this.base() + other.base();
-        return new Quantity<>(unit.convertFromBaseUnit(sum), unit);
+    public Quantity<U> convertTo(U targetUnit) {
+        double base = base();
+        return new Quantity<>(round(targetUnit.convertFromBaseUnit(base)), targetUnit);
     }
 
     public Quantity<U> add(Quantity<U> other, U targetUnit) {
@@ -32,20 +30,47 @@ public class Quantity<U extends IMeasurable> {
         return new Quantity<>(round(targetUnit.convertFromBaseUnit(sum)), targetUnit);
     }
 
-    private double round(double value) {
-        return Math.round(value * 100.0) / 100.0;
+    // 🔥 SUBTRACTION
+    public Quantity<U> subtract(Quantity<U> other) {
+        if (other == null) throw new IllegalArgumentException();
+        if (this.unit.getClass() != other.unit.getClass())
+            throw new IllegalArgumentException();
+
+        double result = unit.convertFromBaseUnit(this.base() - other.base());
+        return new Quantity<>(round(result), unit);
+    }
+
+    public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
+        if (other == null || targetUnit == null) throw new IllegalArgumentException();
+        if (this.unit.getClass() != other.unit.getClass())
+            throw new IllegalArgumentException();
+
+        double result = targetUnit.convertFromBaseUnit(this.base() - other.base());
+        return new Quantity<>(round(result), targetUnit);
+    }
+
+    // 🔥 DIVISION
+    public double divide(Quantity<U> other) {
+        if (other == null) throw new IllegalArgumentException();
+        if (this.unit.getClass() != other.unit.getClass())
+            throw new IllegalArgumentException();
+
+        double divisor = other.base();
+        if (divisor == 0.0) throw new ArithmeticException();
+
+        return this.base() / divisor;
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
 
-        Quantity<?> other = (Quantity<?>) obj;
+        Quantity<?> q = (Quantity<?>) o;
 
-        if (this.unit.getClass() != other.unit.getClass()) return false;
+        if (this.unit.getClass() != q.unit.getClass()) return false;
 
-        return Double.compare(this.base(), other.base()) == 0;
+        return Double.compare(this.base(), q.base()) == 0;
     }
 
     @Override
