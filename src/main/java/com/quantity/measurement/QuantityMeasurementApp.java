@@ -39,9 +39,30 @@ public class QuantityMeasurementApp {
             return unit.toFeet(value);
         }
 
-        public QuantityLength convertTo(LengthUnit targetUnit) {
-            double base = toBaseUnit();
-            return new QuantityLength(targetUnit.fromFeet(base), targetUnit);
+        private static double addInBase(double a, double b) {
+            return a + b;
+        }
+
+        public QuantityLength add(QuantityLength other) {
+            if (other == null) throw new IllegalArgumentException("Null operand");
+            double sumBase = addInBase(this.toBaseUnit(), other.toBaseUnit());
+            return new QuantityLength(this.unit.fromFeet(sumBase), this.unit);
+        }
+
+        public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
+            if (other == null || targetUnit == null) {
+                throw new IllegalArgumentException("Invalid input");
+            }
+            double sumBase = addInBase(this.toBaseUnit(), other.toBaseUnit());
+            return new QuantityLength(targetUnit.fromFeet(sumBase), targetUnit);
+        }
+
+        public static QuantityLength add(QuantityLength a, QuantityLength b, LengthUnit targetUnit) {
+            if (a == null || b == null || targetUnit == null) {
+                throw new IllegalArgumentException("Invalid input");
+            }
+            double sumBase = addInBase(a.toBaseUnit(), b.toBaseUnit());
+            return new QuantityLength(targetUnit.fromFeet(sumBase), targetUnit);
         }
 
         public static double convert(double value, LengthUnit source, LengthUnit target) {
@@ -50,24 +71,6 @@ public class QuantityMeasurementApp {
             }
             double base = source.toFeet(value);
             return target.fromFeet(base);
-        }
-
-        public QuantityLength add(QuantityLength other) {
-            if (other == null) {
-                throw new IllegalArgumentException("Null operand");
-            }
-            double sumBase = this.toBaseUnit() + other.toBaseUnit();
-            double result = this.unit.fromFeet(sumBase);
-            return new QuantityLength(result, this.unit);
-        }
-
-        public static QuantityLength add(QuantityLength a, QuantityLength b, LengthUnit targetUnit) {
-            if (a == null || b == null || targetUnit == null) {
-                throw new IllegalArgumentException("Invalid input");
-            }
-            double sumBase = a.toBaseUnit() + b.toBaseUnit();
-            double result = targetUnit.fromFeet(sumBase);
-            return new QuantityLength(result, targetUnit);
         }
 
         @Override
@@ -94,13 +97,13 @@ public class QuantityMeasurementApp {
         QuantityLength a = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength b = new QuantityLength(12.0, LengthUnit.INCH);
 
-        System.out.println(a.add(b)); // 2 FEET
+        System.out.println(a.add(b, LengthUnit.FEET));    // 2 FEET
+        System.out.println(a.add(b, LengthUnit.INCH));    // 24 INCH
+        System.out.println(a.add(b, LengthUnit.YARD));    // ~0.667 YARD
 
-        QuantityLength c = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength d = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength c = new QuantityLength(36.0, LengthUnit.INCH);
+        QuantityLength d = new QuantityLength(1.0, LengthUnit.YARD);
 
-        System.out.println(c.add(d)); // 24 INCH
-
-        System.out.println(QuantityLength.add(a, b, LengthUnit.YARD)); // in yards
+        System.out.println(QuantityLength.add(c, d, LengthUnit.FEET)); // 6 FEET
     }
 }
