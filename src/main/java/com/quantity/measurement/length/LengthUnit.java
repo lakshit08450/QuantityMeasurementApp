@@ -1,4 +1,4 @@
-package com.quantity.measurement;
+package com.quantity.measurement.length;
 
 public enum LengthUnit {
 
@@ -13,11 +13,11 @@ public enum LengthUnit {
         this.toFeetFactor = toFeetFactor;
     }
 
-    public double convertToBaseUnit(double value) {
+    public double convertToBase(double value) {
         return value * toFeetFactor;
     }
 
-    public double convertFromBaseUnit(double baseValue) {
-        return baseValue / toFeetFactor;
+    public double convertFromBase(double base) {
+        return base / toFeetFactor;
     }
 }
